@@ -1,0 +1,13 @@
+"season","wind_band","n","mean","median","sd","min","p25","p75","max","n_unhealthy","pct_unhealthy"
+"Winter","Calm (under 5 mph)",333,82.4,80,24.5,29,64,96,159,64,19.2
+"Spring","Calm (under 5 mph)",122,58.7,56,15.9,36,49.25,61.75,112,3,2.5
+"Summer","Calm (under 5 mph)",21,123.5,122,47.5,51,84,150,243,14,66.7
+"Fall","Calm (under 5 mph)",295,102.2,90,43.1,29,71.5,123,346,118,40
+"Winter","Light (5 to 10 mph)",96,55,52,27.9,31,39,59.25,278,2,2.1
+"Spring","Light (5 to 10 mph)",255,57,52,21.8,29,42,61,143,19,7.5
+"Summer","Light (5 to 10 mph)",394,92.9,90,32,40,67,108,254,139,35.3
+"Fall","Light (5 to 10 mph)",146,73.3,62,34,31,51.25,87,183,28,19.2
+"Winter","Breezy (10 mph or more)",20,38.5,37.5,6.7,31,35,40,60,0,0
+"Spring","Breezy (10 mph or more)",79,46.4,44,10.1,29,41,49,76,0,0
+"Summer","Breezy (10 mph or more)",45,52.2,47,15.7,33,42,58,100,0,0
+"Fall","Breezy (10 mph or more)",14,65.9,60,34.9,31,39.75,76.75,163,1,7.1

@@ -1,0 +1,16 @@
+\begin{table}[htbp]\centering\small
+\caption{Wrangling log}\label{tab:wrangling}
+\begin{tabular}{rp{9cm}rr}
+\toprule
+Step & What changed & Rows before & Rows after \\
+\midrule
+1 & Stacked the five EPA yearly files (2020-2024) & 1631727 & 1631727 \\
+2 & Kept rows for Fresno County, California & 1631727 &    1827 \\
+3 & Kept 5 EPA columns and renamed them (date, aqi, aqi\_category, defining\_pollutant, sites\_reporting) &    1827 &    1827 \\
+4 & Kept NOAA rows dated 2020-01-01 to 2024-12-31 &   30291 &    1827 \\
+5 & Kept NOAA TMAX, TMIN, PRCP, AWND, RHAV and converted to deg F, inches, mph &    1827 &    1827 \\
+6 & Joined EPA and NOAA onto a complete calendar of days (left joins on date) &    1827 &    1827 \\
+7 & Created year, month, season, weekend, aqi\_yesterday, unhealthy, rain\_day, wind\_band &    1827 &    1827 \\
+\bottomrule
+\end{tabular}
+\end{table}

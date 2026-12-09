@@ -1,0 +1,4 @@
+"wind_band","n","mean","median","sd","min","p25","p75","max","n_unhealthy","pct_unhealthy"
+"Calm (under 5 mph)",771,87.3,80,36.4,29,62,101,346,199,25.8
+"Light (5 to 10 mph)",891,75.3,65,33.7,29,51,93,278,188,21.1
+"Breezy (10 mph or more)",158,48.8,44,16.5,29,40,51.75,163,1,0.6

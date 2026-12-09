@@ -1,0 +1,2 @@
+Predicted AQI = 2.966 + 0.623 x aqi_yesterday + 0.533 x tmax_f - 3.085 x wind_mph - 3.434 x rain_day + 6.458 x seasonWinter + 2.425 x seasonSummer + 2.775 x seasonFall
+P(unhealthy) = -0.617 + 0.006 x aqi_yesterday + 0.006 x tmax_f - 0.022 x wind_mph + 0.068 x rain_day + 0.013 x seasonWinter - 0.041 x seasonSummer - 0.021 x seasonFall

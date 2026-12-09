@@ -1,0 +1,4 @@
+"pollutant","n_days","n_unhealthy_days","mean_aqi"
+"Ozone",891,229,77.5
+"PM10",61,7,80.1
+"PM2.5",875,152,78.4

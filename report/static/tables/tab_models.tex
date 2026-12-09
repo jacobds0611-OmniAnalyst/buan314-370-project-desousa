@@ -1,0 +1,17 @@
+\begin{table}[htbp]\centering\small
+\caption{Estimated coefficients of the two linear regressions (Spring is the comparison season)}\label{tab:models}
+\begin{tabular}{lrrrr}
+\toprule
+Term & AQI model & AQI p-value & Unhealthy model & Unhealthy p-value \\
+\midrule
+(Intercept) &  2.9660 &  4.54e-01 & -0.6167 &  4.56e-22 \\
+aqi\_yesterday &  0.6231 & 2.21e-244 &  0.0060 & 2.37e-108 \\
+tmax\_f &  0.5327 &  4.71e-25 &  0.0063 &  1.59e-14 \\
+wind\_mph & -3.0846 &  2.55e-52 & -0.0216 &  5.98e-12 \\
+rain\_day & -3.4339 &  4.06e-02 &  0.0679 &  1.10e-02 \\
+seasonWinter &  6.4585 &  1.40e-04 &  0.0132 &  6.23e-01 \\
+seasonSummer &  2.4246 &  1.40e-01 & -0.0407 &  1.20e-01 \\
+seasonFall &  2.7752 &  5.69e-02 & -0.0207 &  3.71e-01 \\
+\bottomrule
+\end{tabular}
+\end{table}

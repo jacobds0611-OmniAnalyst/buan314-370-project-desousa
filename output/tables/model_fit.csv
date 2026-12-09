@@ -1,0 +1,15 @@
+"measure","value"
+"Rows used",1819
+"Rows left out (missing values)",8
+"Numeric model R-squared",0.694
+"Numeric model RMSE (AQI points)",19.6
+"LPM R-squared",0.422
+"LPM smallest predicted probability",-0.411
+"LPM largest predicted probability",1.918
+"LPM predictions below 0",387
+"LPM predictions above 1",14
+"LPM share of predictions outside 0-1 (%)",22
+"LPM share classified correctly (%)",87.3
+"Always-guess-majority share correct (%)",78.7
+"Share of unhealthy days in model rows (%)",21.3
+"Average predicted probability (%)",21.3

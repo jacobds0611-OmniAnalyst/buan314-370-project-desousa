@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,hyperref,xcolor,float}
+\usepackage[T1]{fontenc}
+\input{numbers.tex}
+% JD-TODO boxes mark text you must write yourself. Delete each box once your text is in.
+\newcommand{\jd}[1]{\par\noindent\colorbox{yellow!25}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{JD:} #1}}\par}
+
+\title{When Should Fresno High School Practices Move Indoors?\\\large Daily Air Quality and Weather in Fresno County, 2020--2024}
+\author{Jacob De Sousa\\BUAN 314-370, University of San Diego}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{center}\small
+Repository: \jd{GitHub repository URL} \quad Interactive report: \jd{GitHub Pages URL} \quad Recording: \jd{video URL}
+\end{center}
+
+\section*{Executive summary}
+\jd{At most 250 words: the problem, the data, your three main findings with numbers, what the models can and cannot predict, and your recommendation. Key numbers: \NUnhealthy\ of \NDays\ days unhealthy (\PctUnhealthy\%); summer \PctSummer\%, fall \PctFall\%, spring \PctSpring\%; AQI model R-squared \RsqNum, typical error \RMSE\ AQI points; yes/no model correct on \PctCorrect\% of days vs \PctMajority\% by always guessing ``not unhealthy''.}
+
+\section{Business problem}
+\jd{The setting and the decision-maker (a Fresno high school athletic director). Then your three problem statements in your own words, and which two this report takes up (descriptive and predictive).}
+
+\section{Data}
+Daily Air Quality Index (AQI) values come from the U.S. Environmental Protection Agency's AirData ``Daily AQI by County'' files for 2020--2024, filtered to Fresno County. Daily weather comes from NOAA's Global Historical Climatology Network--Daily (GHCN-Daily) record for Fresno Yosemite International Airport (station USW00093193). One row is one calendar day; the analysis file has \NDays\ days. A day is \emph{unhealthy} when its AQI is above 100, the EPA threshold for ``Unhealthy for Sensitive Groups.''
+\jd{One paragraph on provenance in your words (who collected the data and how), plus anything the data leave out.}
+
+\section{Preparing the data}
+Table~\ref{tab:wrangling} lists every cleaning step. No rows were dropped and no missing values were filled in.
+\jd{The cleaning decisions that matter, each with its reason and effect on the row count.}
+\input{tables/tab_wrangling.tex}
+
+\section{Exploratory analysis}
+\subsection{How often is the air unhealthy, and when?}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig01_monthly_aqi.pdf}\caption{Monthly average AQI, 2020--2024.}\label{fig:monthly}\end{figure}
+\jd{What Figure~\ref{fig:monthly} shows, with numbers.}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig02_unhealthy_season_year.pdf}\caption{Share of unhealthy days by season and year.}\label{fig:seasonyear}\end{figure}
+\input{tables/tab_season.tex}
+\jd{What Figure~\ref{fig:seasonyear} and Table~\ref{tab:season} show.}
+
+\subsection{Does yesterday's air predict today's?}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig03_yesterday_vs_today.pdf}\caption{Yesterday's AQI against today's AQI, by season.}\label{fig:persist}\end{figure}
+\jd{What Figure~\ref{fig:persist} shows. After an unhealthy day, the next day was unhealthy \PctAfterUnhealthy\% of the time; after a healthy day, \PctAfterHealthy\%.}
+
+\subsection{How do heat and wind relate to AQI?}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig04_temp_by_season.pdf}\caption{Daily high temperature against AQI, one panel per season.}\label{fig:temp}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig05_aqi_by_wind.pdf}\caption{AQI by wind band.}\label{fig:wind}\end{figure}
+\input{tables/tab_wind.tex}
+\jd{What Figures~\ref{fig:temp} and~\ref{fig:wind} show, and at least one alternative explanation.}
+
+\subsection{Correlation matrix}
+\begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{figures/fig06_correlation_heatmap.pdf}\caption{Correlation matrix of the numeric variables and the unhealthy-day indicator.}\label{fig:corr}\end{figure}
+\jd{Which variables are most related to each target (AQI with yesterday's AQI: r = \RYesterday; with high temperature: r = \RTemp; with wind: r = \RWind).}
+
+\section{Predictive models}
+Both models are ordinary linear regressions fitted on all \NModel\ usable days. The prediction is made the evening before practice, from yesterday's AQI and tomorrow's weather. The classification model is a linear probability model.
+\input{tables/tab_models.tex}
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig07_pred_vs_actual.pdf}\caption{Predicted against actual AQI.}\label{fig:pred}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig08_residuals.pdf}\caption{Prediction errors against predicted AQI.}\label{fig:resid}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig09_lpm_probabilities.pdf}\caption{Predicted probability of an unhealthy day, for actual unhealthy and other days.}\label{fig:lpm}\end{figure}
+The AQI model has R-squared \RsqNum\ and a typical error of \RMSE\ AQI points. The linear probability model has R-squared \RsqLPM; using a 0.5 cutoff it classifies \PctCorrect\% of days correctly, against \PctMajority\% for always guessing ``not unhealthy.'' \NBelowZero\ predicted probabilities fall below 0 and \NAboveOne\ above 1 (\PctOutside\% of days).
+\input{tables/tab_scenarios.tex}
+\jd{Interpret each slope in its units (percentage points for the yes/no model), holding the others fixed; say how well each model fits and what the scenarios mean for the athletic director.}
+
+\section{Findings and recommendations}
+\jd{The answer to the descriptive statement, what the models add, and what the athletic director should do or watch.}
+
+\section{Limitations}
+\jd{Coverage (one county, one weather station, 2020--2024), who or what is missing, measurement (county AQI is the worst monitor, not the school's site), observed weather standing in for the forecast, description cannot show cause, and both models judged on the rows they were fitted to.}
+
+\section{Next steps}
+\jd{How the predictions could be tested and improved in BUAN 381; the prescriptive statement again (decision, objective, constraint) and the data it would need.}
+
+\section*{References}
+\small
+U.S. Environmental Protection Agency. Air Quality System, AirData pre-generated files: Daily AQI by County, 2020--2024. \url{https://aqs.epa.gov/aqsweb/airdata/download_files.html}. Accessed \jd{date}.\par
+Menne, M.J., et al. (2012). Global Historical Climatology Network--Daily (GHCN-Daily), Version 3. NOAA National Climatic Data Center. doi:10.7289/V5D21VHZ. Station USW00093193. Accessed \jd{date}.\par
+
+\appendix
+\section{Codebook}
+See \texttt{documentation/codebook.md} in the repository. \jd{Paste or typeset the codebook here if Levkoff wants it in the PDF.}
+\section{Wrangling log}
+See Table~\ref{tab:wrangling}.
+\section{AI-use statement}
+\jd{Name the assistant(s), what you used them for, and how you checked their work.}
+\end{document}

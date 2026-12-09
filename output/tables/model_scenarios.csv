@@ -1,0 +1,4 @@
+"case","aqi_yesterday","tmax_f","wind_mph","rain_day","season","pred_aqi","pred_prob_unhealthy","outside_data_range"
+"Hot, calm summer day after a smoky day",130,102,4,0,"Summer",128.4,0.672,""
+"Cool, still winter day after a hazy day",95,55,2.5,0,"Winter",90.2,0.255,""
+"Windy, rainy spring day",40,65,13,1,"Spring",19,-0.184,""
