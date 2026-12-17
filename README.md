@@ -33,6 +33,8 @@ Both are U.S. government data, free to use with citation (details in [documentat
 4. Run `Rscript scripts/00_run_all.R`.
 5. Outputs appear in `output/`, `docs/index.html` and `report/static/`. The PDF report is compiled from `report/static/main.tex` (`report/main.pdf`). It takes under a minute, plus the download time.
 
+Fresh-copy test: on 12/16/2026 the master script was rerun on a Windows 11 laptop with R 4.6.2 (ggplot2, jsonlite). It finished without errors in about 31 seconds, all validation tests passed, and every table, number and model result matched the committed outputs; only build dates and the session record changed.
+
 Software versions used: [documentation/session_info.txt](documentation/session_info.txt).
 
 ## Scripts (run in this order by `00_run_all.R`)

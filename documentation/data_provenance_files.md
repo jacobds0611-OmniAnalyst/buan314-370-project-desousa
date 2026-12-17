@@ -1,6 +1,6 @@
 # Raw file facts (written by scripts/01_download.R)
 
-Generated: 2026-11-30 15:36 PST
+Generated: 2026-12-16 21:14 PST
 
 Rows and columns are counted on the file as downloaded (for EPA zips, the single CSV inside).
 The EPA files cover every U.S. county; Fresno County is selected in 03_clean.R.
