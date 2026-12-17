@@ -1,87 +1,104 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{graphicx,booktabs,hyperref,xcolor,float}
+\usepackage{graphicx,booktabs,xcolor,float}
+\usepackage[hidelinks]{hyperref}
 \usepackage[T1]{fontenc}
 \input{numbers.tex}
-% JD-TODO boxes mark text you must write yourself. Delete each box once your text is in.
-\newcommand{\jd}[1]{\par\noindent\colorbox{yellow!25}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{JD:} #1}}\par}
 
 \title{When Should Fresno High School Practices Move Indoors?\\\large Daily Air Quality and Weather in Fresno County, 2020--2024}
 \author{Jacob De Sousa\\BUAN 314-370, University of San Diego}
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 \begin{center}\small
-Repository: \jd{GitHub repository URL} \quad Interactive report: \jd{GitHub Pages URL} \quad Recording: \jd{video URL}
+Repository: \url{https://github.com/jacobds0611-OmniAnalyst/buan314-370-project-desousa}\\ Interactive report: \url{https://jacobds0611-omnianalyst.github.io/buan314-370-project-desousa/}
 \end{center}
 
 \section*{Executive summary}
-\jd{At most 250 words: the problem, the data, your three main findings with numbers, what the models can and cannot predict, and your recommendation. Key numbers: \NUnhealthy\ of \NDays\ days unhealthy (\PctUnhealthy\%); summer \PctSummer\%, fall \PctFall\%, spring \PctSpring\%; AQI model R-squared \RsqNum, typical error \RMSE\ AQI points; yes/no model correct on \PctCorrect\% of days vs \PctMajority\% by always guessing ``not unhealthy''.}
+A Fresno high school athletic director has to decide, often at the last minute, whether bad air means holding, delaying or cancelling outdoor games and practices. I used five years of daily EPA air quality data and NOAA weather data for Fresno County (2020 to 2024, 1,827 days). Three findings stand out. First, 388 days (21\%) were unhealthy, and they cluster in summer (33\% of days) and fall (32\%), while spring is almost always safe (5\%). Second, bad air persists: after an unhealthy day the next day was unhealthy 65.5\% of the time, versus 9.2\% after a healthy day. Third, hot and calm days are the worst, and breezy or rainy days are almost never unhealthy. A linear regression using yesterday's AQI, the high temperature, wind, rain and season explains 69\% of the variation in daily AQI, with a typical error of about 20 AQI points. A yes/no model is right on 87.3\% of days versus 78.7\% by always guessing ``not unhealthy'', but at a 0.5 cutoff it misses about half of the unhealthy days, so a lower cutoff of 0.3 fits the AD's goal better. The models cannot predict hour-by-hour changes, so they cannot say whether a short delay will help. My recommendation: plan indoor backup for July through October, and treat an unhealthy yesterday, or a hot and calm forecast, as a reason to move or shorten the event.
 
 \section{Business problem}
-\jd{The setting and the decision-maker (a Fresno high school athletic director). Then your three problem statements in your own words, and which two this report takes up (descriptive and predictive).}
+Fresno sits in the San Joaquin Valley, where mountains on three sides trap air, so bad-air days are a normal part of the high school sports season. The person who has to deal with it is the athletic director. Schedules are set weeks ahead, but the call to cancel or delay can wait until right before the event. The AD is caught between two kinds of mistakes: cancelling when it wasn't needed costs kids real experiences and brings pushback from coaches, while not cancelling when they should have can hurt athletes and expose the school to liability.
+
+\textbf{Descriptive.} A Fresno high school athletic director has to decide whether to hold, delay, or cancel outdoor games and practices when the air is bad. Before making those calls, they need to see how daily air quality (AQI, in AQI points) and the share of unhealthy days (AQI above 100) changed by season, month, temperature and wind in Fresno County from 2020 to 2024, with one row per day. Knowing which parts of the year are riskiest lets them plan the season instead of reacting last minute.
+
+\textbf{Predictive.} On the morning of a game or practice, the athletic director wants two estimates for that day, using yesterday's AQI and today's weather forecast: the day's AQI in AQI points (regression problem), and whether the day will be unhealthy, AQI above 100, yes or no (classification problem). Cancelling when it wasn't needed takes away a fair experience from the athletes, like playing your rival, but not cancelling when you should have can get someone hurt and opens the school up to legal liability. The AD needs a warning they can trust before the event starts.
+
+\textbf{Prescriptive.} Given those predictions, for each scheduled outdoor event the athletic director chooses whether to hold it, delay it, move it indoors, or cancel it. The goal is to minimize the hours athletes spend exercising outdoors in unhealthy air, while each team still gets its minimum weekly practice time, no outdoor activity happens above the level the San Joaquin Valley Air District's guidelines allow, and indoor events fit in the gym slots available.
+
+This report takes up the descriptive and predictive statements. The prescriptive statement is left for next steps.
 
 \section{Data}
 Daily Air Quality Index (AQI) values come from the U.S. Environmental Protection Agency's AirData ``Daily AQI by County'' files for 2020--2024, filtered to Fresno County. Daily weather comes from NOAA's Global Historical Climatology Network--Daily (GHCN-Daily) record for Fresno Yosemite International Airport (station USW00093193). One row is one calendar day; the analysis file has \NDays\ days. A day is \emph{unhealthy} when its AQI is above 100, the EPA threshold for ``Unhealthy for Sensitive Groups.''
-\jd{One paragraph on provenance in your words (who collected the data and how), plus anything the data leave out.}
+The AQI numbers come from air monitors run by state and local agencies (such as the San Joaquin Valley Air District), which report to the EPA's Air Quality System. For each county and day, the EPA takes the AQI from every monitor with enough data and keeps the highest one, so the county value is the worst monitor in Fresno County, not the reading at any one school. The weather comes from the National Weather Service station at Fresno Yosemite International Airport and is archived by NOAA. What the data leave out: the hour of the day, the source of the pollution (wildfire smoke versus traffic or farming), the forecast the AD would really have in the morning, and anything about the schools themselves.
 
 \section{Preparing the data}
 Table~\ref{tab:wrangling} lists every cleaning step. No rows were dropped and no missing values were filled in.
-\jd{The cleaning decisions that matter, each with its reason and effect on the row count.}
+I kept every day from January 1, 2020 to December 31, 2024 (1,827 days) and did not drop or fill in anything. The EPA files cover every county in the country, so the biggest step was filtering about 1.6 million rows down to Fresno County. I joined the NOAA weather onto a full calendar so that a day missing weather stays in the data as a blank instead of disappearing. Only 7 days are missing wind and 4 are missing humidity, so this barely matters, but it is why the models use 1,819 days instead of 1,827. I also converted NOAA's tenths of degrees Celsius, millimeters and meters per second into degrees Fahrenheit, inches and miles per hour, because those are the units an athletic director actually uses.
 \input{tables/tab_wrangling.tex}
 
 \section{Exploratory analysis}
 \subsection{How often is the air unhealthy, and when?}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig01_monthly_aqi.pdf}\caption{Monthly average AQI, 2020--2024.}\label{fig:monthly}\end{figure}
-\jd{What Figure~\ref{fig:monthly} shows, with numbers.}
+The same pattern repeats every year: the air is cleanest in March and April and worst from July through October. September is the riskiest month, with 43\% of days unhealthy, while March had zero unhealthy days in five years. The biggest spike is September 2020, when the monthly average reached 162 and one day hit 346, almost certainly wildfire smoke from that year's fire season. Over the whole period, 388 of 1,827 days (21\%) were unhealthy, about one in five. I guessed one in three before looking, so it feels worse living there than it actually is, probably because the bad days come in long stretches in summer and fall.
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig02_unhealthy_season_year.pdf}\caption{Share of unhealthy days by season and year.}\label{fig:seasonyear}\end{figure}
 \input{tables/tab_season.tex}
-\jd{What Figure~\ref{fig:seasonyear} and Table~\ref{tab:season} show.}
+Summer (33\% of days unhealthy) and fall (32\%) are almost tied for the worst seasons, and spring is by far the safest at 5\%. I expected summer to be the worst, which held up, but I expected fall to be the best and it is actually tied for the worst. Fall is also the least predictable season: 55\% of fall days were unhealthy in 2020 but only 15\% in 2023. Across years there is no steady trend. 2020 was the worst year (27\% unhealthy) and 2023 the best (16\%), but 2024 went back up to 22\% because of a bad summer (46\% of summer days). So I can't say the air is getting better, only that it swings from year to year.
 
 \subsection{Does yesterday's air predict today's?}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig03_yesterday_vs_today.pdf}\caption{Yesterday's AQI against today's AQI, by season.}\label{fig:persist}\end{figure}
-\jd{What Figure~\ref{fig:persist} shows. After an unhealthy day, the next day was unhealthy \PctAfterUnhealthy\% of the time; after a healthy day, \PctAfterHealthy\%.}
+Bad air sticks around. After an unhealthy day, the next day was also unhealthy 65.5\% of the time; after a healthy day, only 9.2\% of the time. Yesterday's AQI and today's AQI have a correlation of 0.78, the strongest relationship in the data. This is what I expected, since the air does not reset overnight, especially in a valley where it gets trapped. For the athletic director this is the most useful single signal, because yesterday's AQI is already known when the call has to be made.
 
 \subsection{How do heat and wind relate to AQI?}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig04_temp_by_season.pdf}\caption{Daily high temperature against AQI, one panel per season.}\label{fig:temp}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig05_aqi_by_wind.pdf}\caption{AQI by wind band.}\label{fig:wind}\end{figure}
 \input{tables/tab_wind.tex}
-\jd{What Figures~\ref{fig:temp} and~\ref{fig:wind} show, and at least one alternative explanation.}
+Hotter days have worse air, but how much depends on the season. In fall, days at 90 $^\circ$F or hotter were unhealthy 66\% of the time, compared with about 18\% for fall days between 60 and 90 $^\circ$F. In spring, no day under 90 $^\circ$F was unhealthy at all. One alternative explanation is that heat is not the cause by itself. Hot days in Fresno are usually calm and sunny, and sunlight is what turns car and farm emissions into ozone, which was the main pollutant on 229 of the unhealthy days. Hot late-summer days also overlap with wildfire season. So temperature is probably standing in for several things at once.
+
+Wind has the clearest effect. Calm days (under 5 mph) were unhealthy 26\% of the time, light-wind days 21\%, and breezy days (10 mph or more) just 0.6\%, one day out of 158. That matches what I expected: wind moves pollution out of the valley. The catch is that breezy days are rare (about 9\% of days), and in summer calm days are much worse: two thirds of calm summer days were unhealthy. Rain looks similar, with only 2 of 195 rainy days unhealthy compared with 24\% of dry days. An alternative explanation is that windy days are often storm days, so wind and rain show up together and are hard to separate. Weekends made no difference (21.3\% of weekdays vs 21.1\% of weekend days unhealthy), so I left weekend out of the models.
 
 \subsection{Correlation matrix}
 \begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{figures/fig06_correlation_heatmap.pdf}\caption{Correlation matrix of the numeric variables and the unhealthy-day indicator.}\label{fig:corr}\end{figure}
-\jd{Which variables are most related to each target (AQI with yesterday's AQI: r = \RYesterday; with high temperature: r = \RTemp; with wind: r = \RWind).}
+Today's AQI is most closely related to yesterday's AQI (r = 0.78), then the day's high temperature (r = 0.41) and wind speed (r = $-$0.33). The high and low temperatures are almost the same variable (r = 0.94), and high temperature and humidity move in opposite directions (r = $-$0.87), so I used only the high temperature in the models to avoid giving them the same information twice.
 
 \section{Predictive models}
-Both models are ordinary linear regressions fitted on all \NModel\ usable days. The prediction is made the evening before practice, from yesterday's AQI and tomorrow's weather. The classification model is a linear probability model.
+Both models are ordinary linear regressions fitted on all \NModel\ usable days. The prediction is made the morning of the game or practice, from yesterday's AQI and the day's weather. The classification model is a linear probability model.
 \input{tables/tab_models.tex}
 \begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig07_pred_vs_actual.pdf}\caption{Predicted against actual AQI.}\label{fig:pred}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig08_residuals.pdf}\caption{Prediction errors against predicted AQI.}\label{fig:resid}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig09_lpm_probabilities.pdf}\caption{Predicted probability of an unhealthy day, for actual unhealthy and other days.}\label{fig:lpm}\end{figure}
 The AQI model has R-squared \RsqNum\ and a typical error of \RMSE\ AQI points. The linear probability model has R-squared \RsqLPM; using a 0.5 cutoff it classifies \PctCorrect\% of days correctly, against \PctMajority\% for always guessing ``not unhealthy.'' \NBelowZero\ predicted probabilities fall below 0 and \NAboveOne\ above 1 (\PctOutside\% of days).
 \input{tables/tab_scenarios.tex}
-\jd{Interpret each slope in its units (percentage points for the yes/no model), holding the others fixed; say how well each model fits and what the scenarios mean for the athletic director.}
+\textbf{AQI model.} Holding the other predictors fixed, each extra point of AQI yesterday adds about 0.62 points today, each extra degree of high temperature adds 0.53 points, each extra mph of wind takes off 3.1 points, and a rainy day comes in about 3.4 points lower. Compared with spring, winter days run about 6.5 points higher. That surprised me, because I expected the hot seasons to be worst, but the heat effect is already captured by temperature in the model. What is left for winter is likely stagnant air and wood smoke, since PM2.5 was the main pollutant on most winter days. The model explains 69\% of the day-to-day variation in AQI (R-squared 0.694) with a typical miss of about 20 AQI points. That is good enough to tell a clean day from a bad one, but 20 points is a lot when the line that matters is 100.
+
+\textbf{Unhealthy yes/no model.} Each extra point of AQI yesterday raises the chance of an unhealthy day by 0.6 percentage points, each extra degree by 0.6 points, and each extra mph of wind lowers it by 2.2 points. Rain comes out with a small positive effect (6.8 points), which goes against the tables, where rainy days were almost never unhealthy; with only 2 unhealthy rainy days I don't trust that number. None of the season terms are significant once the weather is in the model. The model is right on 87.3\% of days, compared with 78.7\% for always guessing ``not unhealthy'', but that headline hides the problem that matters most to an AD. With the usual 0.5 cutoff it catches only 201 of the 387 unhealthy days and misses 186 of them. Lowering the cutoff to 0.3 catches 340 and misses 47, at the cost of 235 false alarms. Because a missed bad day is the expensive mistake, a lower cutoff fits the AD's problem better. The model also gives impossible probabilities, below 0 or above 1, on 22\% of days, a known weakness of a linear probability model.
+
+\textbf{What the scenarios mean for the AD.} A hot, calm summer day after a smoky day gets a predicted AQI of 128 and a 67\% chance of being unhealthy, so that practice should move indoors. A cool, still winter day after a hazy day comes out at 90 with a 26\% chance, which is a hold-and-watch day. A windy, rainy spring day is predicted at 19, so play.
 
 \section{Findings and recommendations}
-\jd{The answer to the descriptive statement, what the models add, and what the athletic director should do or watch.}
+\textbf{Descriptive answer.} In Fresno, about one day in five has unhealthy air, and those days are not random. They cluster from July through October, on hot and calm days, and right after another bad day. Spring is almost always safe.
+
+\textbf{What the models add.} Yesterday's AQI plus the day's high temperature and wind explain about 70\% of the daily ups and downs, which turns the pattern into a number the AD can use each morning.
+
+\textbf{Recommendations for the athletic director.} (1) Book indoor backup space for July through October and, where there is a choice, put the biggest outdoor events in spring. (2) Use a simple morning check: if yesterday was unhealthy, or the forecast is 90 $^\circ$F or hotter with wind under 5 mph, plan to move indoors or shorten the event. In the data, those conditions are unhealthy about two thirds of the time. (3) If the yes/no model is used, treat a predicted chance of 0.3 or more as a warning, not 0.5, because missing a bad day costs more than an unnecessary move. (4) Since these are daily numbers, check the live AirNow reading right before the event.
 
 \section{Limitations}
-\jd{Coverage (one county, one weather station, 2020--2024), who or what is missing, measurement (county AQI is the worst monitor, not the school's site), observed weather standing in for the forecast, description cannot show cause, and both models judged on the rows they were fitted to.}
+\textbf{Coverage.} One county, one weather station and five years (2020 to 2024). Other valley towns and other years may behave differently. \textbf{Measurement.} The county AQI is the worst monitor in the county, not the reading at a school, so it overstates the risk at some campuses. The data are daily, so they cannot say whether the air will be better at 6pm than at 3pm, which is what a delay decision needs. \textbf{Forecast.} The models use the weather that actually happened as a stand-in for the morning forecast, so real-world accuracy would be somewhat lower. \textbf{Cause.} These are associations; for example, heat may stand in for sunlight, calm air or wildfire season. \textbf{Testing.} Both models were judged on the same days they were fitted to, so their accuracy is likely a little optimistic, and the linear probability model gives probabilities outside 0 to 1 on 22\% of days.
 
 \section{Next steps}
-\jd{How the predictions could be tested and improved in BUAN 381; the prescriptive statement again (decision, objective, constraint) and the data it would need.}
+\textbf{Testing and improving the predictions (BUAN 381).} Fit the models on 2020 to 2023 and test them on 2024 to see honest out-of-sample accuracy. Try a logistic regression so probabilities stay between 0 and 1, add a wildfire-smoke indicator, and use the actual morning forecast instead of observed weather. \textbf{The prescriptive statement.} For each scheduled outdoor event, the AD chooses to hold, delay, move indoors or cancel, to minimize hours athletes spend exercising in unhealthy air, while each team keeps its minimum weekly practice time, outdoor activity stays within the Valley Air District's activity guidelines, and indoor events fit the gym slots. That would need data this project does not have: the school's practice and game calendar, gym availability, each sport's minimum practice hours, and hourly AQI to judge delays.
 
 \section*{References}
 \small
-U.S. Environmental Protection Agency. Air Quality System, AirData pre-generated files: Daily AQI by County, 2020--2024. \url{https://aqs.epa.gov/aqsweb/airdata/download_files.html}. Accessed \jd{date}.\par
-Menne, M.J., et al. (2012). Global Historical Climatology Network--Daily (GHCN-Daily), Version 3. NOAA National Climatic Data Center. doi:10.7289/V5D21VHZ. Station USW00093193. Accessed \jd{date}.\par
+U.S. Environmental Protection Agency. Air Quality System, AirData pre-generated files: Daily AQI by County, 2020--2024. \url{https://aqs.epa.gov/aqsweb/airdata/download_files.html}. Accessed November 30, 2026.\par
+Menne, M.J., et al. (2012). Global Historical Climatology Network--Daily (GHCN-Daily), Version 3. NOAA National Climatic Data Center. doi:10.7289/V5D21VHZ. Station USW00093193. Accessed November 30, 2026.\par
 
 \appendix
 \section{Codebook}
-See \texttt{documentation/codebook.md} in the repository. \jd{Paste or typeset the codebook here if Levkoff wants it in the PDF.}
+See \texttt{documentation/codebook.md} in the repository. 
 \section{Wrangling log}
 See Table~\ref{tab:wrangling}.
 \section{AI-use statement}
-\jd{Name the assistant(s), what you used them for, and how you checked their work.}
+I used Anthropic's Claude, through the Claude app (chat, its cloud workspace, and access to this project folder on my laptop), throughout the project. Claude wrote the R scripts, the interactive web page, the LaTeX report template and the documentation files, and ran the pipeline on the real data. I chose the topic and the decision-maker, explained how an athletic director actually makes these calls, wrote down my expectations before seeing the results, and approved the cleaning steps. Claude helped write and draft the problem statements, the interpretations, the findings and the report text based on my input and the output tables, and I reviewed and edited them. The work was checked three ways: the pipeline's validation tests must pass before anything else runs, every number in the report is written by the scripts rather than typed by hand, and the claims in the text were compared against the output tables. One thing that check caught: the yes/no model misses about half of the unhealthy days at the usual 0.5 cutoff, which is now part of the findings. Every prompt is listed in documentation/prompt\_log.md.
 \end{document}

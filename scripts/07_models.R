@@ -1,8 +1,8 @@
 # 07_models.R -- the two required linear regressions, fitted on all usable rows (no split).
 #   Regression problem:     aqi       ~ aqi_yesterday + tmax_f + wind_mph + rain_day + season
 #   Classification problem: unhealthy ~ same predictors  (linear probability model)
-# Moment of prediction: the evening before practice. aqi_yesterday is observed by then;
-# tomorrow's weather comes from the forecast (here, observed weather stands in for the forecast).
+# Moment of prediction: the morning of the game or practice. aqi_yesterday is observed by then;
+# the day's weather comes from the forecast (here, observed weather stands in for the forecast).
 
 source("scripts/00_setup.R")
 d <- read.csv(file.path(PROC, "fresno_daily.csv"), stringsAsFactors = FALSE)
@@ -47,6 +47,12 @@ fit_tab <- data.frame(
             round(100 * acc, 1), round(100 * base, 1), round(100 * mean(m$unhealthy), 1), round(100 * mean(m$pred_prob), 1)))
 write.csv(fit_tab, file.path(TAB, "model_fit.csv"), row.names = FALSE)
 write.csv(as.data.frame.matrix(conf), file.path(TAB, "model_lpm_confusion.csv"))
+# Cutoff check: missing an unhealthy day costs more than an unneeded move, so compare lower cutoffs
+cut_tab <- do.call(rbind, lapply(c(0.5, 0.4, 0.3, 0.25), function(k) data.frame(
+  cutoff = k, unhealthy_days_caught = sum(m$pred_prob >= k & m$unhealthy == 1),
+  unhealthy_days_missed = sum(m$pred_prob < k & m$unhealthy == 1),
+  false_alarms = sum(m$pred_prob >= k & m$unhealthy == 0))))
+write.csv(cut_tab, file.path(TAB, "model_cutoffs.csv"), row.names = FALSE)
 write.csv(data.frame(variable = names(dropped), n_missing = dropped), file.path(TAB, "model_rows_dropped_by_variable.csv"), row.names = FALSE)
 writeLines(c(eq(fit_num, "Predicted AQI"), eq(fit_lpm, "P(unhealthy)")), file.path(TAB, "model_equations.txt"))
 
