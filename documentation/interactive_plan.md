@@ -11,7 +11,7 @@ Every report figure appears in docs/index.html, drawn by the page's own JavaScri
 | 5 AQI by wind band | 8 | Static (hover on box) | Hover a box: n, median, middle half | - | box statistics from R |
 | 6 Correlation heat map | 12 | Interactive | Hover a cell for the pair | Read small cells on a phone | eda_18 |
 | 7-9 Model figures | models | Static | - | - | model predictions |
-| Model calculator | predictive statement | Interactive | Enter yesterday's AQI and tomorrow's weather; get both predictions | The athletic director's actual evening decision | model coefficients |
+| Model calculator | predictive statement | Interactive | Enter yesterday's AQI and the day's weather; get both predictions | The athletic director's actual morning decision | model coefficients |
 | **Explorer** | 3, 7 | Interactive | **Control 1:** season (start: all). **Control 2:** high-temperature range (start: full range) | "On days like tomorrow, how often was the air unhealthy?" | daily |
 
 Explorer output: a histogram of AQI for the matching days, plus the count, median AQI and unhealthy share.

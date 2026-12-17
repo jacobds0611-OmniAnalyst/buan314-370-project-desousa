@@ -1,7 +1,7 @@
 # Codebook
 
 One row per variable in data/processed/fresno_daily.csv. Ranges and missing shares are computed from the processed file by scripts/03_clean.R.
-JD: check each definition against the EPA AirData and NOAA GHCN-Daily documentation pages before submitting.
+Definitions checked against the EPA AirData AQI file description and the NOAA GHCN-Daily readme (units: TMAX/TMIN tenths of deg C, PRCP tenths of mm, AWND tenths of m/s).
 
 | name | label | type | units | from | transformation | definition_source | missing | observed_range |
 |---|---|---|---|---|---|---|---|---|

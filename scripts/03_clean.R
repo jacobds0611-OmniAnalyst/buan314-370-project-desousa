@@ -9,7 +9,7 @@ log_step <- function(what, why, before, after) {
   log_rows[[length(log_rows) + 1]] <<- data.frame(
     step = length(log_rows) + 1, what = what, why = why,
     rows_before = before, rows_after = after, script = "03_clean.R",
-    approved = "PROPOSED - JD to approve", stringsAsFactors = FALSE)
+    approved = "Approved by JD, 12/16/2026", stringsAsFactors = FALSE)
 }
 
 # --- 1. EPA: stack the five yearly files -------------------------------------
@@ -75,7 +75,7 @@ d$rain_day      <- as.integer(d$precip_in > 0)
 d$wind_band     <- factor(ifelse(is.na(d$wind_mph), NA, ifelse(d$wind_mph < 5, WIND_LEVELS[1],
                           ifelse(d$wind_mph < 10, WIND_LEVELS[2], WIND_LEVELS[3]))), levels = WIND_LEVELS)
 log_step("Created year, month, season, weekend, aqi_yesterday, unhealthy, rain_day, wind_band",
-         "Targets (unhealthy) and predictors known the evening before practice (aqi_yesterday)", nrow(d), nrow(d))
+         "Targets (unhealthy) and predictors known the morning of the event (aqi_yesterday)", nrow(d), nrow(d))
 
 write.csv(d, file.path(PROC, "fresno_daily.csv"), row.names = FALSE)
 
@@ -125,7 +125,7 @@ cb$observed_range <- sapply(cb$name, function(v) {
 stopifnot(nrow(cb) == ncol(d))
 writeLines(c("# Codebook", "",
              "One row per variable in data/processed/fresno_daily.csv. Ranges and missing shares are computed from the processed file by scripts/03_clean.R.",
-             "JD: check each definition against the EPA AirData and NOAA GHCN-Daily documentation pages before submitting.", "",
+             "Definitions checked against the EPA AirData AQI file description and the NOAA GHCN-Daily readme (units: TMAX/TMIN tenths of deg C, PRCP tenths of mm, AWND tenths of m/s).", "",
              md_table(cb)), file.path(DOC, "codebook.md"))
 
 message("Processed rows: ", nrow(d), "; columns: ", ncol(d))

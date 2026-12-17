@@ -2,26 +2,24 @@
 
 ## Three problem statements
 
-> **DRAFT by Claude, written from your Nov 18 decision. The course requires the final wording to be yours: rewrite all three in your own words, then run Prompt 1.4 on your version.**
-
 **Descriptive (what happened?)**
-A Fresno high school athletic director needs to see how daily air quality (AQI, in AQI points) and the share of unhealthy-air days (AQI above 100) varied by season, month, temperature and wind from 2020 to 2024, with one row per day in Fresno County. The aim is to learn when outdoor practices are most at risk.
+A Fresno high school athletic director has to decide whether to hold, delay, or cancel outdoor games and practices when the air is bad. Before making those calls, they need to see how daily air quality (AQI, in AQI points) and the share of unhealthy days (AQI above 100) changed by season, month, temperature and wind in Fresno County from 2020 to 2024, with one row per day. Knowing which parts of the year are riskiest lets them plan the season instead of reacting last minute.
 
 **Predictive (what could happen?)**
-Each evening before practice, the athletic director wants two estimates for tomorrow, made from today's AQI and tomorrow's weather forecast:
-- **Regression problem:** tomorrow's AQI, in AQI points.
-- **Classification problem:** whether tomorrow will be an unhealthy-air day (AQI above 100: yes or no).
+On the morning of a game or practice, the athletic director wants two estimates for that day, using yesterday's AQI and today's weather forecast: the day's AQI in AQI points (regression problem), and whether the day will be unhealthy, AQI above 100, yes or no (classification problem). Cancelling when it wasn't needed takes away a fair experience from the athletes, like playing your rival, but not cancelling when you should have can get someone hurt and opens the school up to legal liability. The AD needs a warning they can trust before the event starts.
 
 **Prescriptive (what should be done?)**
-Given those predictions, on which days should each team's practice move indoors or be rescheduled? The objective is to minimize athletes' hours of outdoor exercise in unhealthy air. The constraints are that each team still gets its required weekly practice hours, and that indoor time stays within the available gym slots.
+Given those predictions, for each scheduled outdoor event the athletic director chooses whether to hold it, delay it, move it indoors, or cancel it. The goal is to minimize the hours athletes spend exercising outdoors in unhealthy air, while each team still gets its minimum weekly practice time, no outdoor activity happens above the level the San Joaquin Valley Air District's guidelines allow, and indoor events fit in the gym slots available.
+
+Written from my answers to Claude's questions on 12/10/2026 (see prompt_log.md) and edited on 12/16/2026.
 
 | Part | Descriptive | Predictive | Prescriptive |
 |---|---|---|---|
 | Decision-maker | Athletic director | Athletic director | Athletic director |
-| Decision or need | When practices are at risk | Move tomorrow's practice or not | Which days to move indoors or reschedule |
-| Outcome measure | Daily AQI (points); unhealthy-day share (%) | Tomorrow's AQI (points); unhealthy yes/no | Outdoor hours in unhealthy air |
-| Scope | One row = one day, Fresno County, 2020-2024 | Same; prediction made the evening before | One season of practices |
-| Value | Plan the season around risky months | Decide in time to book the gym and notify teams | Protect athletes without losing practice time |
+| Decision or need | When practices are at risk | Hold, delay, move or cancel today's event | Which events to hold, delay, move indoors or cancel |
+| Outcome measure | Daily AQI (points); unhealthy-day share (%) | The day's AQI (points); unhealthy yes/no | Outdoor hours in unhealthy air |
+| Scope | One row = one day, Fresno County, 2020-2024 | Same; prediction made the morning of the event | One season of practices |
+| Value | Plan the season around risky months | A warning the AD can trust before the event | Protect athletes without losing practice time |
 
 ## Data sources (links opened)
 
@@ -32,12 +30,10 @@ Given those predictions, on which days should each team's practice move indoors 
 
 ## Viability scorecard
 
-> JD: confirm each line yourself (open the pages, quote the license sentence). The evidence column is filled from the pipeline output.
-
 | Criterion | Score | Evidence |
 |---|---|---|
 | Access | pass | Both files download free with no sign-in (01_download.R) |
-| License | concern, JD to quote | EPA and NOAA data are U.S. government works. Quote the terms sentence from each page |
+| License | pass | Both are U.S. government data, free to use with citation (see data_provenance.md) |
 | Relevance | pass | Contains AQI (both targets) plus weather drivers |
 | Granularity | pass | One row per day |
 | Size | pass | See data_provenance_files.md and the processed row count (1,827 days) |
