@@ -60,7 +60,8 @@ Wind has the clearest effect. Calm days (under 5 mph) were unhealthy 26\% of the
 
 \subsection{Correlation matrix}
 \begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{figures/fig06_correlation_heatmap.pdf}\caption{Correlation matrix of the numeric variables and the unhealthy-day indicator.}\label{fig:corr}\end{figure}
-Today's AQI is most closely related to yesterday's AQI (r = 0.78), then the day's high temperature (r = 0.41) and wind speed (r = $-$0.33). The high and low temperatures are almost the same variable (r = 0.94), and high temperature and humidity move in opposite directions (r = $-$0.87), so I used only the high temperature in the models to avoid giving them the same information twice.
+\input{tables/tab_corr.tex}
+Table~\ref{tab:corr} gives the full matrix behind Figure~\ref{fig:corr}. Today's AQI is most closely related to yesterday's AQI (r = 0.78), then the day's high temperature (r = 0.41) and wind speed (r = $-$0.33). The high and low temperatures are almost the same variable (r = 0.94), and high temperature and humidity move in opposite directions (r = $-$0.87), so I used only the high temperature in the models to avoid giving them the same information twice.
 
 \section{Predictive models}
 Both models are ordinary linear regressions fitted on all \NModel\ usable days. The prediction is made the morning of the game or practice, from yesterday's AQI and the day's weather. The classification model is a linear probability model.

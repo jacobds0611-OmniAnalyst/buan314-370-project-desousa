@@ -8,10 +8,10 @@ dir.create(file.path(out, "figures"), recursive = TRUE, showWarnings = FALSE)
 tab <- function(n) read.csv(file.path(TAB, paste0(n, ".csv")), stringsAsFactors = FALSE, check.names = FALSE)
 esc <- function(x) gsub("([%&_#$])", "\\\\\\1", as.character(x))
 
-to_tex <- function(df, file, caption, label, align = NULL) {
+to_tex <- function(df, file, caption, label, align = NULL, size = "\\small") {
   align <- align %||% paste0("l", strrep("r", ncol(df) - 1))
   body <- apply(df, 1, function(r) paste0(paste(esc(r), collapse = " & "), " \\\\"))
-  writeLines(c("\\begin{table}[htbp]\\centering\\small", sprintf("\\caption{%s}\\label{%s}", caption, label),
+  writeLines(c(paste0("\\begin{table}[htbp]\\centering", size), sprintf("\\caption{%s}\\label{%s}", caption, label),
                sprintf("\\begin{tabular}{%s}", align), "\\toprule", paste0(paste(esc(names(df)), collapse = " & "), " \\\\"),
                "\\midrule", body, "\\bottomrule", "\\end{tabular}", "\\end{table}"), file.path(out, "tables", file))
 }
@@ -33,6 +33,13 @@ to_tex(mt, "tab_models.tex", "Estimated coefficients of the two linear regressio
 sc <- tab("model_scenarios")[, c("case", "aqi_yesterday", "tmax_f", "wind_mph", "rain_day", "season", "pred_aqi", "pred_prob_unhealthy")]
 names(sc) <- c("Case", "Yesterday AQI", "High (F)", "Wind (mph)", "Rain", "Season", "Predicted AQI", "P(unhealthy)")
 to_tex(sc, "tab_scenarios.tex", "Predictions for three practice-day scenarios", "tab:scenarios", "p{4.2cm}rrrrlrr")
+
+cr <- tab("eda_18_correlation_matrix")
+short <- c(aqi = "AQI", unhealthy = "Unhealthy", aqi_yesterday = "AQI yest.", tmax_f = "High", tmin_f = "Low",
+           precip_in = "Rain (in)", rain_day = "Rain day", wind_mph = "Wind", humidity_pct = "Humidity",
+           weekend = "Weekend", month = "Month")
+cr$variable <- short[cr$variable]; names(cr) <- c("", short[names(cr)[-1]])
+to_tex(cr, "tab_corr.tex", "Correlation matrix of the numeric variables and the unhealthy-day indicator", "tab:corr", size = "\\scriptsize")
 
 cb <- read.csv(file.path(PROC, "fresno_daily.csv"), nrows = 1)
 wl <- tab("wrangling_log")[, c("step", "what", "rows_before", "rows_after")]

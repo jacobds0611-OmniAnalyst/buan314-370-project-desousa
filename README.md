@@ -7,6 +7,7 @@
 |---|---|
 | Interactive report | https://jacobds0611-omnianalyst.github.io/buan314-370-project-desousa/ |
 | Static report (PDF) | [report/main.pdf](report/main.pdf) |
+| Slides (PDF) | [presentation/slides.pdf](presentation/slides.pdf) |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 | Prompt log | [documentation/prompt_log.md](documentation/prompt_log.md) |
 
@@ -50,7 +51,7 @@ Software versions used: [documentation/session_info.txt](documentation/session_i
 | 09_report_tables.R | LaTeX tables, number macros, figure copies for the report | tables, figures | report/static/ |
 
 ## Folders
-`data/raw` (never edited) · `data/processed` · `documentation` (proposal, provenance, audit, codebook, wrangling log, EDA plan, prompt log, postmortem) · `scripts` · `output/tables`, `output/figures` · `report/static` (LaTeX for Overleaf) · `docs` (interactive report served by GitHub Pages)
+`data/raw` (never edited) · `data/processed` · `presentation` (slides) · `documentation` (proposal, provenance, audit, codebook, wrangling log, EDA plan, prompt log, postmortem) · `scripts` · `output/tables`, `output/figures` · `report/static` (LaTeX for Overleaf) · `docs` (interactive report served by GitHub Pages)
 
 ## AI-use statement
 I used Anthropic's Claude, through the Claude app (chat, its cloud workspace, and access to this project folder on my laptop), throughout the project. Claude wrote the R scripts, the interactive web page, the LaTeX report template and the documentation files, and ran the pipeline on the real data. I chose the topic and the decision-maker, explained how an athletic director actually makes these calls, wrote down my expectations before seeing the results, and approved the cleaning steps. Claude helped write and draft the problem statements, the interpretations, the findings and the report text based on my input and the output tables, and I reviewed and edited them. The work was checked three ways: the pipeline's validation tests must pass before anything else runs, every number in the report is written by the scripts rather than typed by hand, and the claims in the text were compared against the output tables. One thing that check caught: the yes/no model misses about half of the unhealthy days at the usual 0.5 cutoff, which is now part of the findings. Every prompt is listed in [documentation/prompt_log.md](documentation/prompt_log.md).

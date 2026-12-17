@@ -1,0 +1,87 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs}
+\graphicspath{{../report/static/figures/}}
+\input{../report/static/numbers.tex}
+
+\title{When Should Fresno High School Practices Move Indoors?}
+\subtitle{Daily air quality and weather in Fresno County, 2020--2024}
+\author{Jacob De Sousa}
+\institute{BUAN 314-370 \quad University of San Diego}
+\date{December 2026}
+
+\newcommand{\figslide}[3]{\begin{frame}{#1}\centering\includegraphics[height=0.72\textheight]{#2}\par\vspace{2pt}{\small #3}\end{frame}}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{The decision}
+\begin{itemize}
+\item A Fresno high school athletic director decides whether to hold, delay, move indoors or cancel outdoor games and practices on bad-air days.
+\item Schedules are set weeks ahead, but the call can wait until right before the event.
+\item Two mistakes: cancelling when it wasn't needed costs athletes real experiences; not cancelling when it was can hurt someone and creates liability.
+\item Question: when is the air unhealthy, and can the AD predict it the morning of the event?
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Data}
+\begin{itemize}
+\item EPA AirData daily AQI by county (the worst monitor in Fresno County each day).
+\item NOAA GHCN-Daily weather, Fresno Yosemite International Airport.
+\item \NDays\ days, one row per day, 2020--2024. Unhealthy = AQI above 100.
+\item No rows dropped and nothing filled in; models use \NModel\ days with complete weather.
+\end{itemize}
+\end{frame}
+
+\figslide{About 1 in 5 days is unhealthy, mostly July through October}{fig01_monthly_aqi.pdf}{\NUnhealthy\ of \NDays\ days (\PctUnhealthy\%). September is worst (43\%); March had none. The 2020 spike is likely wildfire smoke.}
+\figslide{Summer and fall are tied for worst; spring is almost always safe}{fig02_unhealthy_season_year.pdf}{Summer \PctSummer\%, fall \PctFall\%, winter \PctWinter\%, spring \PctSpring\%. I expected fall to be the best; it was tied for the worst.}
+\figslide{Bad air sticks around}{fig03_yesterday_vs_today.pdf}{After an unhealthy day, the next was unhealthy \PctAfterUnhealthy\% of the time; after a healthy day, \PctAfterHealthy\%. r = \RYesterday.}
+\figslide{Hot days are worse, most of all in fall}{fig04_temp_by_season.pdf}{Fall days at 90\,$^\circ$F or hotter were unhealthy 66\% of the time. Heat likely also stands in for sun-made ozone and fire season.}
+\figslide{Wind clears the air}{fig05_aqi_by_wind.pdf}{Calm days 26\% unhealthy, breezy days 0.6\%. Rainy days: 2 of 195 unhealthy.}
+\figslide{Yesterday's AQI is the strongest single predictor}{fig06_correlation_heatmap.pdf}{AQI with yesterday's AQI r = \RYesterday, high temperature r = \RTemp, wind r = $-0.33$. High and low temperature (r = 0.94) overlap, so only the high is used.}
+
+\begin{frame}{Two linear models}
+\small
+\begin{itemize}
+\item Predictors: yesterday's AQI, the day's high, wind, rain, season (spring = comparison).
+\item AQI model: +0.62 AQI points per point of yesterday's AQI, +0.53 per degree, $-3.1$ per mph of wind. R-squared \RsqNum, typical miss \RMSE\ points.
+\item Yes/no model (linear probability): right on \PctCorrect\% of days vs \PctMajority\% by always guessing ``not unhealthy''.
+\item \NBelowZero\ predictions below 0 and \NAboveOne\ above 1 (\PctOutside\% of days), a known limit of this model.
+\end{itemize}
+\end{frame}
+
+\figslide{The AQI model is close on most days}{fig07_pred_vs_actual.pdf}{Explains 69\% of the day-to-day variation, but a 20-point miss matters near the 100 line.}
+\figslide{Misses grow on the worst days}{fig08_residuals.pdf}{Errors spread out as predicted AQI rises.}
+\figslide{87\% accuracy hides missed bad days}{fig09_lpm_probabilities.pdf}{At a 0.5 cutoff the model catches 201 of 387 unhealthy days. At 0.3 it catches 340, with 235 false alarms.}
+
+\begin{frame}{Recommendations for the athletic director}
+\begin{enumerate}
+\item Book indoor backup for July through October; put big outdoor events in spring where possible.
+\item Morning check: if yesterday was unhealthy, or the forecast is 90\,$^\circ$F or hotter with wind under 5 mph, plan to move or shorten the event.
+\item If using the yes/no model, treat a 0.3 chance as a warning, not 0.5: a missed bad day is the costly mistake.
+\item Check the live AirNow reading right before the event.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Limitations and next steps}
+\small
+\begin{itemize}
+\item One county, one weather station, five years; the county AQI is the worst monitor, not the school's.
+\item Daily data cannot say whether a delay of a few hours helps.
+\item Observed weather stands in for the morning forecast; models are judged on the days they were fitted to.
+\item Next: test on 2024 after fitting 2020--2023, try logistic regression (BUAN 381), add a smoke indicator.
+\item Prescriptive: choose hold, delay, move or cancel for each event to minimize hours in unhealthy air, within practice minimums, Valley Air District guidelines and gym slots. Needs the school's calendar and hourly AQI.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Postmortem: the AI assistant as a partner}
+\begin{itemize}
+\item Strongest: building the code from plain-English descriptions.
+\item Weakest: I trusted it too much without checking, and lost track of where the project stood.
+\item Nearly missed: the 87\% accuracy that hid half the unhealthy days, caught by asking for a full check.
+\item Lesson: use it to check work with me, not just do it for me. Full postmortem in \texttt{documentation/postmortem.md}.
+\end{itemize}
+\end{frame}
+\end{document}
