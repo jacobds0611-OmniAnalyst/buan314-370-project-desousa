@@ -9,6 +9,7 @@
 | Static report (PDF) | [report/main.pdf](report/main.pdf) |
 | Slides (PDF) | [presentation/slides.pdf](presentation/slides.pdf) |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
+| Postmortem evidence | [documentation/postmortem_evidence.md](documentation/postmortem_evidence.md) |
 | Prompt log | [documentation/prompt_log.md](documentation/prompt_log.md) |
 
 ## Problem statements
@@ -33,7 +34,7 @@ Both are U.S. government data, free to use with citation (details in [documentat
 4. Run `Rscript scripts/00_run_all.R`.
 5. Outputs appear in `output/`, `docs/index.html` and `report/static/`. The PDF report is compiled from `report/static/main.tex` (`report/main.pdf`). It takes under a minute, plus the download time.
 
-Fresh-copy test: on 12/16/2026 the master script was rerun on a Windows 11 laptop with R 4.6.2 (ggplot2, jsonlite). It finished without errors in about 31 seconds, all validation tests passed, and every table, number and model result matched the committed outputs; only build dates and the session record changed.
+Fresh-copy test: on 12/16/2026 the master script was rerun on a Windows 11 laptop with R 4.6.2 (ggplot2, jsonlite). It finished without errors in about 31 seconds, all validation tests passed, and every table, number and model result matched the committed outputs; only build dates and the session record changed. On 12/17/2026 the published repository was cloned into a new, empty folder and run exactly as described above (`Rscript scripts/00_run_all.R`): it finished without errors in 22.5 seconds, and every table, number macro and processed data file matched the committed versions; only the build date on the web page changed.
 
 Software versions used: [documentation/session_info.txt](documentation/session_info.txt).
 
