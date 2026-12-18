@@ -1,6 +1,6 @@
 # Raw file facts (written by scripts/01_download.R)
 
-Generated: 2026-12-16 21:14 PST
+Generated: 2026-12-17 23:37 PST
 
 Rows and columns are counted on the file as downloaded (for EPA zips, the single CSV inside).
 The EPA files cover every U.S. county; Fresno County is selected in 03_clean.R.
@@ -13,3 +13,5 @@ The EPA files cover every U.S. county; Fresno County is selected in 03_clean.R.
 | daily_aqi_by_county_2023.zip | https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2023.zip | already present; not downloaded again | 1583 | e5f57c51a8d06aa0f54d6d20d6a2b2d4 | 325707 | 10 |
 | daily_aqi_by_county_2024.zip | https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2024.zip | already present; not downloaded again | 1587 | 01ca31ff43dd595c046fba256ae5137c | 329597 | 10 |
 | USW00093193.csv | https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00093193.csv | already present; not downloaded again | 10845 | 37b9c8cb57aecadd4a39e0c1a854b86f | 30291 | 112 |
+| FileFormats.html | https://aqs.epa.gov/aqsweb/airdata/FileFormats.html | already present; not downloaded again | 144 | eef3c2e9a91ff7bab95e19afdb5d21ed |  |  |
+| readme.txt | https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt | already present; not downloaded again | 29 | 59ff22601aacacf3b057795ee7767e36 |  |  |

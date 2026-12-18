@@ -1,11 +1,13 @@
-# 01_download.R -- downloads the raw files into data/raw (skips files already present)
-# and records file facts (size, MD5 checksum, rows, columns) for the provenance record.
+# 01_download.R -- downloads the raw files and the publishers' data dictionaries into data/raw
+# (skips files already present) and records file facts (size, MD5 checksum, rows, columns).
 
 source("scripts/00_setup.R")
 
 epa_urls <- sprintf("https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_%d.zip", YEARS)
 noaa_url <- sprintf("https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/%s.csv", NOAA_ID)
-urls  <- c(epa_urls, noaa_url)
+doc_urls <- c("https://aqs.epa.gov/aqsweb/airdata/FileFormats.html",              # EPA AirData file documentation
+              "https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt")         # NOAA GHCN-Daily readme
+urls  <- c(epa_urls, noaa_url, doc_urls)
 files <- file.path(RAW, basename(urls))
 
 status <- character(length(files))
@@ -18,6 +20,7 @@ for (i in seq_along(files)) {
 if (any(!file.exists(files))) stop("Missing raw files: ", paste(files[!file.exists(files)], collapse = ", "))
 
 dims <- t(sapply(files, function(f) {
+  if (grepl("\\.(html|txt)$", f)) return(c(NA, NA))   # data dictionaries: no rows/columns
   x <- if (grepl("\\.zip$", f)) read_epa_zip(f) else read_noaa(f)
   c(nrow(x), ncol(x))
 }))

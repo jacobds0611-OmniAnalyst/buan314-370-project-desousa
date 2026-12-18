@@ -125,7 +125,7 @@ cb$observed_range <- sapply(cb$name, function(v) {
 stopifnot(nrow(cb) == ncol(d))
 writeLines(c("# Codebook", "",
              "One row per variable in data/processed/fresno_daily.csv. Ranges and missing shares are computed from the processed file by scripts/03_clean.R.",
-             "Definitions checked against the EPA AirData AQI file description and the NOAA GHCN-Daily readme (units: TMAX/TMIN tenths of deg C, PRCP tenths of mm, AWND tenths of m/s).", "",
+             "NOAA definitions and units come from the GHCN-Daily readme, saved as data/raw/readme.txt (TMAX/TMIN tenths of deg C, PRCP tenths of mm, AWND tenths of m/s, RHAV percent). EPA's file documentation, saved as data/raw/FileFormats.html, does not describe the Daily AQI by County files; the EPA variables are taken from those files' own column headers (Date, AQI, Category, Defining Parameter, Number of Sites Reporting).", "",
              md_table(cb)), file.path(DOC, "codebook.md"))
 
 message("Processed rows: ", nrow(d), "; columns: ", ncol(d))

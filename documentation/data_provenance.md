@@ -4,6 +4,8 @@ File facts (addresses, download time, size, MD5 checksum, rows, columns) are wri
 
 All fields were checked against the publishers' pages on 12/16/2026.
 
+The publishers' data dictionaries are saved in data/raw (downloaded 12/17/2026, and fetched by 01_download.R on a fresh copy): `readme.txt`, the NOAA GHCN-Daily readme (Version 3.35), which defines every weather element and its units; and `FileFormats.html`, EPA's AirData file documentation, which covers the monitor, summary and hourly files but not the Daily AQI by County files, whose variables are labeled by their column headers.
+
 ## 1. EPA daily AQI by county
 
 | Field | Record |
