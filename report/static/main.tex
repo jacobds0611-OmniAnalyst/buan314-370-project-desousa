@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{graphicx,booktabs,xcolor,float}
+\usepackage{graphicx,booktabs,xcolor,float,amsmath}
 \usepackage[hidelinks]{hyperref}
 \usepackage[T1]{fontenc}
 \input{numbers.tex}
@@ -22,7 +22,7 @@ The analysis found that 21.2\% of days were unhealthy, with the highest concentr
 
 The AQI regression model explains approximately 69\% of the variation in daily AQI, with an RMSE of 19.6 points. The classification model achieves 87.3\% accuracy but misses 186 of 387 unhealthy days at the standard 0.5 cutoff. Lowering the cutoff to 0.3 reduces the number of missed unhealthy days to 47 while generating 235 false alarms. I believe this trade-off is reasonable because protecting athletes outweighs avoiding unnecessary schedule changes.
 
-I recommend preparing indoor backup plans from July through October and establishing a morning warning system based on yesterday's AQI and expected weather conditions (an unhealthy previous day, or a forecast of at least 90\,$^\circ$F with wind below 5 mph). Historically, this warning system identified 72\% of unhealthy days. However, both models were evaluated using their training data, and daily observations cannot account for hourly changes in air quality. Therefore, the models should be used as early-warning tools alongside current air quality readings rather than as replacements for the athletic director's judgment.
+I recommend preparing indoor backup plans from July through October and establishing a morning warning system based on yesterday's AQI and expected weather conditions. Historically, this warning system identified 72\% of unhealthy days. However, both models were evaluated using their training data, and daily observations cannot account for hourly changes in air quality. Therefore, the models should be used as early-warning tools alongside current air quality readings rather than as replacements for the athletic director's judgment.
 
 \section{Business problem}\label{sec:problem}
 Fresno is located in the San Joaquin Valley, where the surrounding mountains trap pollutants and contribute to poor air quality. This creates a problem for high school athletic directors who have to decide whether outdoor games and practices should take place. While athletic schedules are typically made weeks in advance, decisions regarding air quality are often made the day of the event. Canceling an event when it is not necessary takes away opportunities from athletes and can lead to frustration among coaches. On the other hand, failing to cancel an event when air quality is unsafe can put athletes at risk and expose the school to legal liability. The challenge is finding a balance between protecting athletes and minimizing unnecessary disruptions to their schedules.
@@ -39,6 +39,7 @@ This report takes up the descriptive and predictive statements. The prescriptive
 The air quality data used in this analysis comes from the U.S. Environmental Protection Agency's (EPA) AirData daily county AQI files for Fresno County from 2020 through 2024. The weather data comes from NOAA's Global Historical Climatology Network--Daily (GHCN-Daily), specifically the weather station at Fresno Yosemite International Airport (USW00093193). The combined dataset contains 1,827 observations, with each row representing one calendar day. For this analysis, any day with an AQI above 100 is considered unhealthy, as this is where the EPA's Unhealthy for Sensitive Groups category begins.
 
 The EPA collects air quality readings from monitoring stations operated by state and local agencies. The highest valid AQI reading across Fresno County is used to represent each day, rather than the air quality at a specific school. There are several limitations to this dataset. It does not account for changes in air quality throughout the day, identify the source of pollution, or provide school-specific air quality information. Additionally, the historical weather data represents actual weather conditions rather than the forecasts an athletic director would have access to on the morning of an event. These limitations are important to consider when evaluating the models and applying their results to real-world decisions.
+\input{tables/tab_keyvars.tex}
 
 \section{Preparing the data}
 
@@ -72,6 +73,9 @@ Figure~\ref{fig:corr} and Table~\ref{tab:corr} reinforce the findings from the e
 
 \section{Predictive models}
 Both predictive models were developed using ordinary linear regression and all 1,819 usable observations. The models are designed to make predictions on the morning of an athletic event using yesterday's AQI and the current day's expected weather conditions. The first model predicts the daily AQI, while the second uses a linear probability model to estimate the likelihood of an unhealthy day.
+
+\noindent\textbf{Fitted equations} (spring is the comparison season; Rain day, Winter, Summer and Fall are 0/1 indicators):
+\input{tables/eq_models.tex}
 \input{tables/tab_models.tex}
 \begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig07_pred_vs_actual.pdf}\caption{Predicted against actual AQI.}\label{fig:pred}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=.85\linewidth]{figures/fig08_residuals.pdf}\caption{Prediction errors against predicted AQI.}\label{fig:resid}\end{figure}
@@ -89,6 +93,7 @@ Overall, the model explains approximately 69\% of the variation in daily AQI, wh
 While the model correctly classifies 87.3\% of days compared to a baseline accuracy of 78.7\%, this does not necessarily mean it performs well for an athletic director. Using the standard 0.5 cutoff, the model misses 186 of the 387 unhealthy days, meaning it fails to identify nearly half of the days the athletic director should be concerned about.
 
 I would recommend lowering the cutoff to 0.3, which allows the model to identify 340 of the 387 unhealthy days while missing only 47. Although this increases the number of false alarms to 235, I believe unnecessarily moving an event indoors is a better outcome than exposing athletes to unhealthy air. Lowering the cutoff further to 0.25 would identify another 19 unhealthy days but generate 100 additional false alarms. Based on this trade-off, I believe 0.3 is a more reasonable cutoff. Another limitation is that approximately 22\% of the predicted probabilities fall outside the range of 0 to 1, which is a known weakness of linear probability models.
+\input{tables/tab_classification.tex}
 
 \textbf{Scenarios.} The three scenarios in Table~\ref{tab:scenarios} demonstrate how an athletic director could use both models when making decisions. The hot, calm summer day has a predicted AQI of 128 and a 67\% probability of being unhealthy. Since both predictions indicate poor air quality, I would recommend moving practice indoors.
 
@@ -131,9 +136,10 @@ Considering these limitations, I would recommend using the models as decision-su
 U.S. Environmental Protection Agency. Air Quality System, AirData pre-generated files: Daily AQI by County, 2020--2024. \url{https://aqs.epa.gov/aqsweb/airdata/download_files.html}. Accessed November 30, 2026.\par
 Menne, M.J., et al. (2012). Global Historical Climatology Network--Daily (GHCN-Daily), Version 3. NOAA National Climatic Data Center. doi:10.7289/V5D21VHZ. Station USW00093193. Accessed November 30, 2026.\par
 
+\clearpage
 \appendix
 \section{Codebook}
-See \texttt{documentation/codebook.md} in the repository. 
+\input{tables/tab_codebook.tex}
 \section{Wrangling log}
 See Table~\ref{tab:wrangling}.
 \section{AI-use statement}

@@ -46,6 +46,42 @@ wl <- tab("wrangling_log")[, c("step", "what", "rows_before", "rows_after")]
 names(wl) <- c("Step", "What changed", "Rows before", "Rows after")
 to_tex(wl, "tab_wrangling.tex", "Wrangling log", "tab:wrangling", "rp{9cm}rr")
 
+# Fitted equations (Part 10: "the fitted equation" for each model), labels from the codebook
+eq_line <- function(e, lhs) {
+  lab <- c(aqi_yesterday = "\\text{Previous day's AQI}", tmax_f = "\\text{High temp (}^\\circ\\text{F)}",
+           wind_mph = "\\text{Wind (mph)}", rain_day = "\\text{Rain day}", seasonWinter = "\\text{Winter}",
+           seasonSummer = "\\text{Summer}", seasonFall = "\\text{Fall}")
+  s <- paste0(lhs, " &= ", sprintf("%.4f", e$estimate[e$term == "(Intercept)"]))
+  for (k in names(lab)) { b <- e$estimate[e$term == k]
+    if (k %in% c("wind_mph", "seasonWinter")) s <- paste0(s, " \\\\\n &\\quad")
+    s <- paste0(s, if (b < 0) " - " else " + ", sprintf("%.4f", abs(b)), "\\,", lab[[k]]) }
+  s
+}
+eqs <- c(eq_line(ne, "\\widehat{\\text{AQI}}"), eq_line(le, "\\widehat{P}(\\text{Unhealthy})"))
+writeLines(c("\\begin{align*}", paste0(eqs[1], " \\\\[4pt]"), eqs[2], "\\end{align*}"), file.path(out, "tables", "eq_models.tex"))
+
+# Classification table (Part 10: "the classification table") at the 0.5 cutoff and the 0.3 cutoff
+mp <- read.csv(file.path(PROC, "model_predictions.csv"))
+ct <- do.call(rbind, lapply(c(0.5, 0.3), function(k) data.frame(
+  Cutoff = k, Actual = c("Not unhealthy", "Unhealthy"),
+  `Predicted not unhealthy` = c(sum(mp$pred_prob < k & mp$unhealthy == 0), sum(mp$pred_prob < k & mp$unhealthy == 1)),
+  `Predicted unhealthy` = c(sum(mp$pred_prob >= k & mp$unhealthy == 0), sum(mp$pred_prob >= k & mp$unhealthy == 1)),
+  check.names = FALSE)))
+to_tex(ct, "tab_classification.tex", "Classification table for the yes/no model: actual against predicted, at the 0.5 and 0.3 cutoffs", "tab:class", "rlrr")
+
+# Codebook: key variables (Section 2) and full codebook (Appendix A), read from documentation/codebook.md
+cbl <- readLines("documentation/codebook.md")
+cbl <- cbl[grepl("^\\| ", cbl) & !grepl("^\\|---", cbl)]
+cbp <- lapply(strsplit(sub("^\\| ", "", sub(" \\|$", "", cbl)), " \\| "), trimws)
+cbd <- as.data.frame(do.call(rbind, cbp[-1]), stringsAsFactors = FALSE); names(cbd) <- cbp[[1]]
+key <- cbd[cbd$name %in% c("aqi", "unhealthy", "aqi_yesterday", "tmax_f", "wind_mph", "rain_day", "season"), c("name", "label", "units", "observed_range")]
+names(key) <- c("Variable", "Label", "Units", "Range in the data")
+to_tex(key, "tab_keyvars.tex", "Key variables (full codebook in Appendix A)", "tab:keyvars", "lp{5.2cm}lp{4.2cm}", size = "\\footnotesize")
+full <- cbd[, c("name", "label", "type", "units", "transformation", "missing", "observed_range")]
+names(full) <- c("Variable", "Label", "Type", "Units", "Transformation", "Missing", "Range")
+to_tex(full, "tab_codebook.tex", "Codebook: one row per variable in data/processed/fresno\\_daily.csv", "tab:codebook",
+       "lp{2.6cm}p{1.3cm}p{1.1cm}p{3.0cm}rp{2.6cm}", size = "\\scriptsize\\setlength{\\tabcolsep}{3pt}")
+
 # Number macros
 o <- tab("eda_01_aqi_overall"); f <- tab("model_fit"); fv <- setNames(f$value, f$measure)
 ss <- tab("eda_05_by_season"); pers <- tab("eda_16_persistence"); cm <- tab("eda_18_correlation_matrix")
