@@ -3,15 +3,15 @@
 ## Three problem statements
 
 **Descriptive (what happened?)**
-A Fresno high school athletic director has to decide whether to hold, delay, or cancel outdoor games and practices when the air is bad. Before making those calls, they need to see how daily air quality (AQI, in AQI points) and the share of unhealthy days (AQI above 100) changed by season, month, temperature and wind in Fresno County from 2020 to 2024, with one row per day. Knowing which parts of the year are riskiest lets them plan the season instead of reacting last minute.
+A Fresno high school athletic director needs to understand historical air quality trends to make informed decisions about outdoor athletic activities. Using daily data from Fresno County between 2020 and 2024, the analysis will examine how AQI and the percentage of unhealthy days (AQI above 100) vary by season, month, temperature, and wind conditions. Identifying these patterns will help the athletic director anticipate periods of poor air quality and plan athletic schedules accordingly.
 
 **Predictive (what could happen?)**
-On the morning of a game or practice, the athletic director wants two estimates for that day, using yesterday's AQI and today's weather forecast: the day's AQI in AQI points (regression problem), and whether the day will be unhealthy, AQI above 100, yes or no (classification problem). Cancelling when it wasn't needed takes away a fair experience from the athletes, like playing your rival, but not cancelling when you should have can get someone hurt and opens the school up to legal liability. The AD needs a warning they can trust before the event starts.
+On the morning of a scheduled outdoor athletic event, the athletic director needs to predict air quality using the previous day's AQI and the current day's weather forecast. A regression model will predict the day's numerical AQI, while a classification model will predict whether the AQI will exceed 100. These predictions will help the athletic director protect athletes' health while avoiding unnecessary cancellations and disruptions.
 
 **Prescriptive (what should be done?)**
-Given those predictions, for each scheduled outdoor event the athletic director chooses whether to hold it, delay it, move it indoors, or cancel it. The goal is to minimize the hours athletes spend exercising outdoors in unhealthy air, while each team still gets its minimum weekly practice time, no outdoor activity happens above the level the San Joaquin Valley Air District's guidelines allow, and indoor events fit in the gym slots available.
+Based on the predicted AQI, the athletic director must decide whether to hold, delay, move indoors, or cancel each scheduled outdoor athletic event. The objective is to minimize the number of hours athletes spend exercising outdoors in unhealthy air while meeting minimum weekly practice requirements, complying with the San Joaquin Valley Air District's air quality guidelines, and accounting for available indoor gym space.
 
-Written from my answers to Claude's questions on 12/10/2026 (see prompt_log.md) and edited on 12/16/2026.
+Final version, written 12/17/2026.
 
 | Part | Descriptive | Predictive | Prescriptive |
 |---|---|---|---|

@@ -32,14 +32,14 @@ to_tex(mt, "tab_models.tex", "Estimated coefficients of the two linear regressio
 
 sc <- tab("model_scenarios")[, c("case", "aqi_yesterday", "tmax_f", "wind_mph", "rain_day", "season", "pred_aqi", "pred_prob_unhealthy")]
 names(sc) <- c("Case", "Yesterday AQI", "High (F)", "Wind (mph)", "Rain", "Season", "Predicted AQI", "P(unhealthy)")
-to_tex(sc, "tab_scenarios.tex", "Predictions for three practice-day scenarios", "tab:scenarios", "p{4.2cm}rrrrlrr")
+to_tex(sc, "tab_scenarios.tex", "Predictions for three practice-day scenarios", "tab:scenarios", "p{3.2cm}rrrrlrr", size = "\\footnotesize\\setlength{\\tabcolsep}{3pt}")
 
 cr <- tab("eda_18_correlation_matrix")
 short <- c(aqi = "AQI", unhealthy = "Unhealthy", aqi_yesterday = "AQI yest.", tmax_f = "High", tmin_f = "Low",
            precip_in = "Rain (in)", rain_day = "Rain day", wind_mph = "Wind", humidity_pct = "Humidity",
            weekend = "Weekend", month = "Month")
 cr$variable <- short[cr$variable]; names(cr) <- c("", short[names(cr)[-1]])
-to_tex(cr, "tab_corr.tex", "Correlation matrix of the numeric variables and the unhealthy-day indicator", "tab:corr", size = "\\scriptsize")
+to_tex(cr, "tab_corr.tex", "Correlation matrix of the numeric variables and the unhealthy-day indicator", "tab:corr", size = "\\scriptsize\\setlength{\\tabcolsep}{3pt}")
 
 cb <- read.csv(file.path(PROC, "fresno_daily.csv"), nrows = 1)
 wl <- tab("wrangling_log")[, c("step", "what", "rows_before", "rows_after")]
